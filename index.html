@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-150524";
+  var V="20261216-210637";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
