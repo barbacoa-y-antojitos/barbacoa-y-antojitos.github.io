@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-144550";
+  var V="20261216-205148";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -271,6 +271,13 @@ form{margin-top:22px;display:grid;gap:16px}
 }
 .aviso.visible{display:block}
 .btn-enviar{width:100%;font-size:1.22rem;min-height:64px}
+.btn-borrar{display:none;width:100%;margin:12px 0 4px;background:#fff;color:var(--red-d);border:2.5px solid var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn-borrar.visible{display:inline-flex}
+.carrito-box{margin-top:22px}
+.carrito-titulo{margin:0 0 4px}
+.carrito-horario{font-weight:900;margin:0 0 12px}
+.barra .conteo{white-space:normal;line-height:1.25}
+
 .btn-enviar svg{width:27px;height:27px}
 .enviar-nota{text-align:center;color:#8a6a3d;font-weight:700;margin:0;line-height:1.5;font-size:.95rem}
 .enviar-nota b{color:var(--ink)}
@@ -394,54 +401,72 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
 
   <section id="pedido" aria-labelledby="titulo-pedido">
     <div class="pedido-box">
-      <h2 id="titulo-pedido">Tu pedido</h2>
-      <p class="sub">Revisa que todo esté bien, deja tu nombre y envíalo directo por WhatsApp.</p>
-
-      <div class="resumen" id="resumen" aria-live="polite"></div>
-
-      <form id="form-pedido" novalidate>
+      <h2 id="titulo-pedido">Tus pedidos</h2>
+      <p class="sub">Son dos carritos separados: uno para Barbacoa y otro para Antojitos. Cada uno se envía por WhatsApp por separado, con sus fechas y horarios. Las bebidas de cada sección van en su carrito.</p>
+    </div>
+    <div class="pedido-box carrito-box" id="carrito-barbacoa">
+      <h2 class="carrito-titulo" id="titulo-pedido-barbacoa">🛒 Pedido de Barbacoa</h2>
+      <p class="carrito-horario">Barbacoa: domingos de 8:00 a.m. a 4:00 p.m.</p>
+      <div class="resumen" id="resumen-barbacoa" aria-live="polite"></div>
+      <button type="button" class="btn btn-borrar" id="borrar-barbacoa">🗑 Borrar pedido</button>
+      <form id="form-pedido-barbacoa" novalidate>
         <div class="campo">
-          <label for="tipo-pedido">¿Cuándo quieres tu pedido?</label>
-          <select id="tipo-pedido">
+          <label for="tipo-pedido-barbacoa">¿Cuándo quieres tu pedido?</label>
+          <select id="tipo-pedido-barbacoa">
             <option value="ahora">Para ahora (en horario de atención)</option>
             <option value="adelantado">Por adelantado (elige día y hora)</option>
           </select>
         </div>
-        <div id="adelantado-campos" style="display:none">
-          <div class="campo">
-            <label for="dia-adelantado">Día de entrega / recogida</label>
-            <select id="dia-adelantado"></select>
-          </div>
-          <div class="campo">
-            <label for="hora-adelantado">Hora</label>
-            <select id="hora-adelantado"></select>
-          </div>
-          <div class="campo">
-            <label for="modo-adelantado">¿Entrega o recogida?</label>
-            <select id="modo-adelantado">
-              <option value="recogida">Recogida en el local</option>
-              <option value="entrega">Entrega a domicilio</option>
-            </select>
-          </div>
-          <p class="enviar-nota">Pedido por adelantado: elige un día y hora dentro del horario de lo que pides. Barbacoa: domingos 8:00 a.m.–4:00 p.m. · Antojitos: viernes a domingo 5:00–11:00 p.m. · Refrescos y bebidas: en cualquiera de los dos horarios.</p>
+        <div class="campo"><label for="modo-adelantado-barbacoa">¿Entrega o recogida?</label>
+          <select id="modo-adelantado-barbacoa"><option value="recogida">Recogida en el local</option><option value="entrega">Entrega a domicilio</option></select></div>
+        <div class="campo" id="domicilio-campo-barbacoa" style="display:none">
+          <label for="domicilio-barbacoa">Tu domicilio (calle, número, colonia y referencia)</label>
+          <textarea id="domicilio-barbacoa" autocomplete="street-address" placeholder="Ej. Calle Hidalgo 25, colonia Centro, frente a la iglesia"></textarea>
         </div>
+        <div id="adelantado-campos-barbacoa" style="display:none">
+          <div class="campo"><label for="dia-adelantado-barbacoa">Día de entrega / recogida</label><select id="dia-adelantado-barbacoa"></select></div>
+          <div class="campo"><label for="hora-adelantado-barbacoa">Hora</label><select id="hora-adelantado-barbacoa"></select></div>
+          
+          <p class="enviar-nota">Pedido por adelantado: solo te mostramos las fechas y horarios en los que vendemos. Barbacoa: domingos de 8:00 a.m. a 4:00 p.m.</p>
+        </div>
+        <div class="campo"><label for="nombre-barbacoa">Tu nombre</label><input type="text" id="nombre-barbacoa" autocomplete="name" placeholder="Ej. María López"></div>
+        <div class="campo"><label for="nota-barbacoa">Nota para tu pedido <span class="opcional">(opcional)</span></label><textarea id="nota-barbacoa" placeholder="Ej. Sin cebolla, con mucha salsa, a qué hora pasas por él…"></textarea></div>
+        <p class="aviso" id="aviso-barbacoa" role="alert"></p>
+        <button type="submit" class="btn btn-wa btn-enviar" id="btn-enviar-barbacoa">Enviar pedido por WhatsApp</button>
+        <p class="enviar-nota nota-horario-pedido" id="nota-horario-pedido-barbacoa"></p>
+        <p class="enviar-nota">Tu pedido llega directo al WhatsApp de L.A.M.: <b>231 206 53 02</b><br>¿Prefieres llamada? <a href="tel:+522312065302">Llama al 231 206 53 02</a></p>
+      </form>
+    </div>
+    <div class="pedido-box carrito-box" id="carrito-antojitos">
+      <h2 class="carrito-titulo" id="titulo-pedido-antojitos">🛒 Pedido de Antojitos</h2>
+      <p class="carrito-horario">Antojitos: viernes, sábado y domingo de 5:00 a 11:00 p.m.</p>
+      <div class="resumen" id="resumen-antojitos" aria-live="polite"></div>
+      <button type="button" class="btn btn-borrar" id="borrar-antojitos">🗑 Borrar pedido</button>
+      <form id="form-pedido-antojitos" novalidate>
         <div class="campo">
-          <label for="nombre">Tu nombre</label>
-          <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Ej. María López">
+          <label for="tipo-pedido-antojitos">¿Cuándo quieres tu pedido?</label>
+          <select id="tipo-pedido-antojitos">
+            <option value="ahora">Para ahora (en horario de atención)</option>
+            <option value="adelantado">Por adelantado (elige día y hora)</option>
+          </select>
         </div>
-
-        <div class="campo">
-          <label for="nota">Nota para tu pedido <span class="opcional">(opcional)</span></label>
-          <textarea id="nota" name="nota" placeholder="Ej. Sin cebolla, con mucha salsa, a qué hora pasas por él…"></textarea>
+        <div class="campo"><label for="modo-adelantado-antojitos">¿Entrega o recogida?</label>
+          <select id="modo-adelantado-antojitos"><option value="recogida">Recogida en el local</option><option value="entrega">Entrega a domicilio</option></select></div>
+        <div class="campo" id="domicilio-campo-antojitos" style="display:none">
+          <label for="domicilio-antojitos">Tu domicilio (calle, número, colonia y referencia)</label>
+          <textarea id="domicilio-antojitos" autocomplete="street-address" placeholder="Ej. Calle Hidalgo 25, colonia Centro, frente a la iglesia"></textarea>
         </div>
-
-        <p class="aviso" id="aviso" role="alert"></p>
-
-        <button type="submit" class="btn btn-wa btn-enviar" id="btn-enviar">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.04 21.79h-.01a9.77 9.77 0 0 1-4.99-1.37l-.36-.21-3.71.97.99-3.62-.23-.37a9.77 9.77 0 1 1 8.31 4.6Zm0-21.56C5.5.23.16 5.57.16 12.11c0 2.09.55 4.14 1.59 5.95L.06 24l6.08-1.6a11.85 11.85 0 0 0 5.9 1.51h.01c6.54 0 11.87-5.34 11.87-11.88C23.92 5.57 18.58.23 12.04.23Z"/></svg>
-          Enviar pedido por WhatsApp
-        </button>
-        <p class="enviar-nota nota-horario-pedido" id="nota-horario-pedido"></p>
+        <div id="adelantado-campos-antojitos" style="display:none">
+          <div class="campo"><label for="dia-adelantado-antojitos">Día de entrega / recogida</label><select id="dia-adelantado-antojitos"></select></div>
+          <div class="campo"><label for="hora-adelantado-antojitos">Hora</label><select id="hora-adelantado-antojitos"></select></div>
+          
+          <p class="enviar-nota">Pedido por adelantado: solo te mostramos las fechas y horarios en los que vendemos. Antojitos: viernes, sábado y domingo de 5:00 a 11:00 p.m.</p>
+        </div>
+        <div class="campo"><label for="nombre-antojitos">Tu nombre</label><input type="text" id="nombre-antojitos" autocomplete="name" placeholder="Ej. María López"></div>
+        <div class="campo"><label for="nota-antojitos">Nota para tu pedido <span class="opcional">(opcional)</span></label><textarea id="nota-antojitos" placeholder="Ej. Sin cebolla, con mucha salsa, a qué hora pasas por él…"></textarea></div>
+        <p class="aviso" id="aviso-antojitos" role="alert"></p>
+        <button type="submit" class="btn btn-wa btn-enviar" id="btn-enviar-antojitos">Enviar pedido por WhatsApp</button>
+        <p class="enviar-nota nota-horario-pedido" id="nota-horario-pedido-antojitos"></p>
         <p class="enviar-nota">Tu pedido llega directo al WhatsApp de L.A.M.: <b>231 206 53 02</b><br>¿Prefieres llamada? <a href="tel:+522312065302">Llama al 231 206 53 02</a></p>
       </form>
     </div>
@@ -462,7 +487,7 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
       <div class="conteo" id="barra-conteo">Tu pedido está vacío</div>
       <div class="total" id="barra-total">Elige tus platillos arriba</div>
     </div>
-    <a class="btn btn-wa" id="barra-btn" href="#pedido">Ver mi pedido</a>
+    <a class="btn btn-wa" id="barra-btn" href="#pedido">Ver mis pedidos</a>
   </div>
 </div>
 
@@ -500,18 +525,34 @@ var MENU = [
   { id:"frutsi", grupo:"bebidas", nombre:"Frutsi", desc:"De naranja, bien frío.", precio:12, foto:"data:image/jpeg;base64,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6yHxvFGpuYGCtI04ct3c+TvFaLPaWhmH+KbOG9wkVpf22ro9AeKmZ3rl1rkw9q6XaX8dIF1vRypqjYgs3hazOlQnihjPi0FVqzSnipYT4sb+CvL1mLvFHAy4sIiK4oEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBaDWbsafqB9pzB/wAwW/Ua1w7FmDftzMH4laWZO2Eq/wDtfyNrBK+Ih4o5dXDLDhRqrbniUprGFzT4LQ1UJ3XkGZU3I9BwkrEXqhgrCxutjWsw4rAxuubjtsdDSfslbRsvSNl6FVhLi5SAroGAqWjdV4VrZa2UuGytHmrz+StHmqoqj1qvtVgFXWlUkUkbChdiQKVwH6Id6iNG/Eg3UtpHZiUxlL2aInGre5q7oOy5R8+spLc2ZBUbeMOK08yjaqZ8I7wNhbn4kaul2CTipsZXLqM4kC6NpyT6PGVOdGqlp6SMzeF4XOr288VFTn9wLKWBZn8dtpz5Y+8rPXstB3pxfcjzqqrTa7wiIspYEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBRLXcmKaih73yl3uDf8AMKWqBavqvSLyyEHLaeLf+J2/4AKKzqppwko/1WXx/S5v5bDViE+y7IxLDlpWlrIQAVIZnBrVH6+TmvPMbGKidhhm2yI3JmJCtW5hBW5r+04rWPbuuIqO02jp6EvZRZbsqsr3hTCtMx60qsnCtplUsW2PXOyrZVRVJVUXIpyVWHKkrxXcStrmZBJwuB8FJ7fVgsAJ5KHsdgrY0s7mHYrLh67oT1cjTxNFTRIa6QSAhaOSLLiQFliUvV6OEOO4WzXX8TK6Nan/AClYwqaEh4U5084tGFoIaUZBwpFamdWQpjKMO6NRM0MfUU4NHT9NSiW2472SOafx/NblRLSFWBUVdKT6wbK0fcfyUtXreXVVUw0X2behwGMhorSXn6hERbxqhERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREBbnmZTwySyHEcbS5x8AOa5RJVurJ56uTZ87y/HgDyHuGApfry5+jW+OhYfpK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", alt:"Botella de Frutsi de naranja, marca visible" }
 ];
 
-var cantidades = {};
-MENU.forEach(function(item){ cantidades[item.id] = 0; });
-/* Conservar pedido y secciones abiertas tras recarga anti-cache */
+
+/* Dos carritos separados: barbacoa y antojitos (bebidas en cada uno) */
+var CARRITOS = ["barbacoa","antojitos"];
+function itemsDe(carrito){
+  return MENU.filter(function(i){ return i.grupo === carrito || i.grupo === "bebidas"; });
+}
+var carritos = { barbacoa:{}, antojitos:{} };
+CARRITOS.forEach(function(c){ itemsDe(c).forEach(function(item){ carritos[c][item.id]=0; }); });
 var LAM_ESTADO_KEY = "lam-estado-v1";
 var lamSeccionesGuardadas = null;
 try {
   var lamGuardado = JSON.parse(sessionStorage.getItem(LAM_ESTADO_KEY) || "null");
   if (lamGuardado){
-    if (lamGuardado.cantidades){
+    if (lamGuardado.carritos){
+      CARRITOS.forEach(function(c){
+        if (!lamGuardado.carritos[c]) return;
+        itemsDe(c).forEach(function(item){
+          var n=parseInt(lamGuardado.carritos[c][item.id],10);
+          if(!isNaN(n)) carritos[c][item.id]=Math.max(0,Math.min(99,n));
+        });
+      });
+    } else if (lamGuardado.cantidades){
+      /* Migracion del carrito unico anterior */
+      var hayB = MENU.some(function(i){return i.grupo==="barbacoa" && lamGuardado.cantidades[i.id]>0;});
       MENU.forEach(function(item){
-        var c = parseInt(lamGuardado.cantidades[item.id], 10);
-        if (!isNaN(c)) cantidades[item.id] = Math.max(0, Math.min(99, c));
+        var n=parseInt(lamGuardado.cantidades[item.id],10); if(isNaN(n)||n<=0) return;
+        var destino = item.grupo==="bebidas" ? (hayB?"barbacoa":"antojitos") : item.grupo;
+        carritos[destino][item.id]=Math.max(0,Math.min(99,n));
       });
     }
     if (Array.isArray(lamGuardado.secciones)) lamSeccionesGuardadas = lamGuardado.secciones;
@@ -519,348 +560,259 @@ try {
 } catch(e){}
 function guardarEstado(){
   try {
-    var secciones = [];
-    document.querySelectorAll(".menu-desplegable.abierto").forEach(function(sec){ secciones.push(sec.id); });
-    sessionStorage.setItem(LAM_ESTADO_KEY, JSON.stringify({ cantidades: cantidades, secciones: secciones }));
+    var secciones=[];
+    document.querySelectorAll(".menu-desplegable.abierto").forEach(function(sec){secciones.push(sec.id);});
+    sessionStorage.setItem(LAM_ESTADO_KEY, JSON.stringify({carritos:carritos, secciones:secciones}));
   } catch(e){}
 }
 window.addEventListener("pagehide", guardarEstado);
-document.addEventListener("visibilitychange", function(){ if (document.hidden) guardarEstado(); });
-
-function dinero(n){ return "$" + n.toLocaleString("es-MX"); }
-
-function tarjeta(item, sufijo){
-  sufijo = sufijo || "";
-  var esBebida = item.grupo === "bebidas";
-  var precioHtml = '<span class="precio">' + dinero(item.precio) +
-    (item.unidad ? ' <small>' + item.unidad + '</small>' : '') + '</span>';
-  return '' +
-  '<article class="card' + (esBebida ? ' bebida' : '') + '" data-item="' + item.id + '" id="card-' + item.id + sufijo + '">' +
-    '<span class="check">En tu pedido ✓</span>' +
-    '<figure class="card-foto"><img src="' + item.foto + '" alt="' + item.alt + '" width="' + (esBebida ? 560 : 800) + '" height="' + (esBebida ? 700 : 500) + '" loading="eager" decoding="async"></figure>' +
-    '<div class="card-body">' +
-      '<h3>' + item.nombre + '</h3>' +
-      '<p class="desc">' + item.desc + '</p>' +
-      '<div class="precio-row">' + precioHtml + '</div>' +
-      '<div class="subtotal-linea" data-sub="' + item.id + '" id="sub-' + item.id + sufijo + '"></div>' +
-      '<div class="qty">' +
-        '<span class="lbl">Cantidad</span>' +
-        '<div class="qty-ctrl">' +
-          '<button type="button" class="qty-btn menos" data-id="' + item.id + '" data-delta="-1" aria-label="Quitar uno: ' + item.nombre + '" disabled>−</button>' +
-          '<span class="qty-num" data-num="' + item.id + '" id="num-' + item.id + sufijo + '" aria-live="polite">0</span>' +
-          '<button type="button" class="qty-btn mas" data-id="' + item.id + '" data-delta="1" aria-label="Agregar uno: ' + item.nombre + '">+</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-  '</article>';
+document.addEventListener("visibilitychange", function(){ if(document.hidden) guardarEstado(); });
+function dinero(n){ return "$"+n.toLocaleString("es-MX"); }
+function tarjeta(item, carrito){
+  var esBebida=item.grupo==="bebidas";
+  var precioHtml='<span class="precio">'+dinero(item.precio)+(item.unidad?' <small>'+item.unidad+'</small>':'')+'</span>';
+  var clave=carrito+":"+item.id;
+  return '<article class="card'+(esBebida?' bebida':'')+'" data-item="'+clave+'">'
+    +'<span class="check">En tu pedido ✓</span>'
+    +'<figure class="card-foto"><img src="'+item.foto+'" alt="'+item.alt+'" width="'+(esBebida?560:800)+'" height="'+(esBebida?700:500)+'" loading="eager" decoding="async"></figure>'
+    +'<div class="card-body"><h3>'+item.nombre+'</h3><p class="desc">'+item.desc+'</p>'
+    +'<div class="precio-row">'+precioHtml+'</div>'
+    +'<div class="subtotal-linea" data-sub="'+clave+'"></div>'
+    +'<div class="qty"><span class="lbl">Cantidad</span><div class="qty-ctrl">'
+    +'<button type="button" class="qty-btn menos" data-carrito="'+carrito+'" data-id="'+item.id+'" data-delta="-1" aria-label="Quitar uno: '+item.nombre+'" disabled>−</button>'
+    +'<span class="qty-num" data-num="'+clave+'" aria-live="polite">0</span>'
+    +'<button type="button" class="qty-btn mas" data-carrito="'+carrito+'" data-id="'+item.id+'" data-delta="1" aria-label="Agregar uno: '+item.nombre+'">+</button>'
+    +'</div></div></div></article>';
 }
-
-document.getElementById("grid-barbacoa").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "barbacoa"; }).map(function(i){ return tarjeta(i, ""); }).join("");
-document.getElementById("grid-antojitos").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "antojitos"; }).map(function(i){ return tarjeta(i, ""); }).join("");
-document.getElementById("grid-bebidas").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "bebidas"; }).map(function(i){ return tarjeta(i, ""); }).join("");
-document.getElementById("grid-bebidas-barbacoa").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "bebidas"; }).map(function(i){ return tarjeta(i, "-barbacoa"); }).join("");
-
-function totales(){
-  var piezas = 0, total = 0;
-  MENU.forEach(function(item){
-    var c = cantidades[item.id];
-    piezas += c;
-    total += c * item.precio;
-  });
-  return { piezas: piezas, total: total };
+document.getElementById("grid-barbacoa").innerHTML=MENU.filter(function(i){return i.grupo==="barbacoa";}).map(function(i){return tarjeta(i,"barbacoa");}).join("");
+document.getElementById("grid-bebidas-barbacoa").innerHTML=MENU.filter(function(i){return i.grupo==="bebidas";}).map(function(i){return tarjeta(i,"barbacoa");}).join("");
+document.getElementById("grid-antojitos").innerHTML=MENU.filter(function(i){return i.grupo==="antojitos";}).map(function(i){return tarjeta(i,"antojitos");}).join("");
+document.getElementById("grid-bebidas").innerHTML=MENU.filter(function(i){return i.grupo==="bebidas";}).map(function(i){return tarjeta(i,"antojitos");}).join("");
+function totales(carrito){
+  var piezas=0,total=0;
+  itemsDe(carrito).forEach(function(item){var c=carritos[carrito][item.id];piezas+=c;total+=c*item.precio;});
+  return {piezas:piezas,total:total};
 }
-
+function abiertoCarrito(carrito){ return estadoMenu(carrito==="barbacoa"?"menu":"antojitos").abierto; }
 function render(){
   guardarEstado();
-  var barbacoaAbierta = estadoMenu("menu").abierto;
-  var antojitosAbiertos = estadoMenu("antojitos").abierto;
-  MENU.forEach(function(item){
-    var c = cantidades[item.id];
-    document.querySelectorAll('[data-num="' + item.id + '"]').forEach(function(num){ num.textContent = c; });
-    document.querySelectorAll('[data-item="' + item.id + '"]').forEach(function(card){ card.classList.toggle("en-pedido", c > 0); });
-    document.querySelectorAll('[data-sub="' + item.id + '"]').forEach(function(sub){
-      sub.textContent = c > 0 ? c + " × " + dinero(item.precio) + " = " + dinero(c * item.precio) : "";
+  CARRITOS.forEach(function(carrito){
+    itemsDe(carrito).forEach(function(item){
+      var c=carritos[carrito][item.id], clave=carrito+":"+item.id;
+      document.querySelectorAll('[data-num="'+clave+'"]').forEach(function(n){n.textContent=c;});
+      document.querySelectorAll('[data-item="'+clave+'"]').forEach(function(card){card.classList.toggle("en-pedido",c>0);});
+      document.querySelectorAll('[data-sub="'+clave+'"]').forEach(function(sub){sub.textContent=c>0?c+" × "+dinero(item.precio)+" = "+dinero(c*item.precio):"";});
+      document.querySelectorAll('.qty-btn.menos[data-carrito="'+carrito+'"][data-id="'+item.id+'"]').forEach(function(m){m.disabled=c===0;});
     });
-    document.querySelectorAll('.qty-btn.menos[data-id="' + item.id + '"]').forEach(function(menos){
-      menos.disabled = c === 0;
-    });
+    var t=totales(carrito);
+    var resumen=document.getElementById("resumen-"+carrito);
+    if(t.piezas===0){
+      resumen.innerHTML='<p class="resumen-vacio">Todavía no agregas nada a este carrito.<br>Sube al menú y toca el botón <b>+</b> en lo que se te antoje.</p>';
+    } else {
+      var filas=itemsDe(carrito).filter(function(i){return carritos[carrito][i.id]>0;}).map(function(item){
+        var c=carritos[carrito][item.id];
+        return '<li><img class="mini" src="'+item.foto+'" alt="'+item.alt+'" width="52" height="52"><span class="cant">'+c+'×</span><span class="nom">'+item.nombre+'</span><span class="imp">'+dinero(c*item.precio)+'</span></li>';
+      }).join("");
+      resumen.innerHTML='<ul>'+filas+'</ul><div class="total-row"><span>Total</span><span class="monto">'+dinero(t.total)+'</span></div>';
+    }
+    document.getElementById("borrar-"+carrito).classList.toggle("visible",t.piezas>0);
+    llenarDiasHoras(carrito);
+    var nota=document.getElementById("nota-horario-pedido-"+carrito);
+    var btn=document.getElementById("btn-enviar-"+carrito);
+    var horarioTxt=carrito==="barbacoa"?"domingos de 8:00 a.m. a 4:00 p.m.":"viernes, sábado y domingo de 5:00 a 11:00 p.m.";
+    if(t.piezas>0 && !abiertoCarrito(carrito) && !esAdelantado(carrito)){
+      nota.textContent="Ahora está cerrado, pero puedes pedir POR ADELANTADO: elige arriba «Por adelantado», tu día y hora, y envíalo desde ahorita. Horario: "+horarioTxt+".";
+      nota.classList.add("bloqueada"); btn.classList.add("bloqueado"); btn.setAttribute("aria-disabled","true");
+    } else {
+      nota.textContent=esAdelantado(carrito)
+        ? "Pedido por adelantado: solo te mostramos las fechas en las que vendemos. Revisa tu día y hora arriba y envíalo por WhatsApp."
+        : "Horario de este carrito: "+horarioTxt+". Fuera de horario puedes pedir por adelantado.";
+      nota.classList.remove("bloqueada"); btn.classList.remove("bloqueado"); btn.setAttribute("aria-disabled","false");
+    }
   });
-
-  var t = totales();
-  var resumen = document.getElementById("resumen");
-  if (t.piezas === 0){
-    resumen.innerHTML = '<p class="resumen-vacio">Todavía no agregas nada.<br>Sube al menú y toca el botón <b>+</b> en lo que se te antoje.</p>';
+  var tb=totales("barbacoa"), ta=totales("antojitos");
+  var conteo=document.getElementById("barra-conteo"), barraTotal=document.getElementById("barra-total");
+  if(tb.piezas===0 && ta.piezas===0){
+    conteo.textContent="Tus pedidos están vacíos"; barraTotal.textContent="Elige tus platillos arriba";
   } else {
-    var filas = MENU.filter(function(i){ return cantidades[i.id] > 0; }).map(function(item){
-      var c = cantidades[item.id];
-      return '<li><img class="mini" src="' + item.foto + '" alt="' + item.alt + '" width="52" height="52"><span class="cant">' + c + '×</span><span class="nom">' + item.nombre + '</span><span class="imp">' + dinero(c * item.precio) + '</span></li>';
-    }).join("");
-    resumen.innerHTML = '<ul>' + filas + '</ul>' +
-      '<div class="total-row"><span>Total</span><span class="monto">' + dinero(t.total) + '</span></div>';
-  }
-
-  var conteo = document.getElementById("barra-conteo");
-  var barraTotal = document.getElementById("barra-total");
-  if (t.piezas === 0){
-    conteo.textContent = "Tu pedido está vacío";
-    barraTotal.textContent = "Elige tus platillos arriba";
-  } else {
-    conteo.textContent = t.piezas + (t.piezas === 1 ? " platillo en tu pedido" : " platillos en tu pedido");
-    barraTotal.textContent = "Total: " + dinero(t.total);
-  }
-
-  llenarDiasHoras();
-  var hayBarbacoa = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  var hayAntojitos = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
-  var hayBebidas = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
-  var adelantado = esAdelantado();
-  var bloqueos = [];
-  if (hayBarbacoa && !barbacoaAbierta){
-    var abreB = estadoMenu("menu").abre;
-    bloqueos.push("la barbacoa está cerrada (" + abreB.charAt(0).toLowerCase() + abreB.slice(1) + ")");
-  }
-  if (hayAntojitos && !antojitosAbiertos){
-    var abreA = estadoMenu("antojitos").abre;
-    bloqueos.push("los antojitos están cerrados (" + abreA.charAt(0).toLowerCase() + abreA.slice(1) + ")");
-  }
-  if (hayBebidas && !hayBarbacoa && !hayAntojitos && !barbacoaAbierta && !antojitosAbiertos){
-    bloqueos.push("ahora está cerrado");
-  }
-  if (adelantado) bloqueos = [];
-  var notaHorario = document.getElementById("nota-horario-pedido");
-  var btnEnviar = document.getElementById("btn-enviar");
-  if (bloqueos.length){
-    notaHorario.textContent = "Ahora está cerrado (" + bloqueos.join(" y ") +
-      "), pero puedes pedir POR ADELANTADO: elige arriba «Por adelantado», tu día y hora, y envíalo desde ahorita.";
-    notaHorario.classList.add("bloqueada");
-    btnEnviar.classList.add("bloqueado");
-    btnEnviar.setAttribute("aria-disabled", "true");
-  } else {
-    notaHorario.textContent = adelantado && hayBarbacoa && hayAntojitos
-      ? "Ojo: la barbacoa (domingos 8:00 a.m.–4:00 p.m.) y los antojitos (viernes a domingo 5:00–11:00 p.m.) tienen horarios distintos: haz un pedido adelantado para cada horario."
-      : adelantado
-      ? "Pedido por adelantado: solo te mostramos las fechas en las que vendemos lo que pediste. Revisa tu día y hora arriba y envíalo por WhatsApp."
-      : "Horarios: barbacoa domingos de 8:00 a.m. a 4:00 p.m. · antojitos viernes, sábado y domingo de 5:00 a 11:00 p.m. Fuera de horario puedes pedir por adelantado.";
-    notaHorario.classList.remove("bloqueada");
-    btnEnviar.classList.remove("bloqueado");
-    btnEnviar.setAttribute("aria-disabled", "false");
+    conteo.textContent="Barbacoa: "+tb.piezas+" · "+dinero(tb.total)+"  |  Antojitos: "+ta.piezas+" · "+dinero(ta.total);
+    barraTotal.textContent="Dos carritos separados";
   }
 }
-
 document.querySelectorAll(".qty-btn").forEach(function(btn){
-  btn.addEventListener("click", function(){
-    var id = btn.getAttribute("data-id");
-    var delta = parseInt(btn.getAttribute("data-delta"), 10);
-    cantidades[id] = Math.max(0, Math.min(99, cantidades[id] + delta));
+  btn.addEventListener("click",function(){
+    var carrito=btn.getAttribute("data-carrito"), id=btn.getAttribute("data-id");
+    var delta=parseInt(btn.getAttribute("data-delta"),10);
+    carritos[carrito][id]=Math.max(0,Math.min(99,carritos[carrito][id]+delta));
     render();
   });
 });
-
-function mostrarAviso(texto){
-  var aviso = document.getElementById("aviso");
-  aviso.textContent = texto;
-  aviso.classList.add("visible");
-  aviso.scrollIntoView({ behavior: "smooth", block: "center" });
+CARRITOS.forEach(function(carrito){
+  document.getElementById("borrar-"+carrito).addEventListener("click",function(){
+    if(totales(carrito).piezas===0) return;
+    var nombre=carrito==="barbacoa"?"Barbacoa":"Antojitos";
+    if(!window.confirm("¿Borrar todo tu pedido de "+nombre+"?")) return;
+    itemsDe(carrito).forEach(function(item){carritos[carrito][item.id]=0;});
+    render();
+  });
+});
+function mostrarAviso(carrito,texto){
+  var aviso=document.getElementById("aviso-"+carrito);
+  aviso.textContent=texto; aviso.classList.add("visible");
+  aviso.scrollIntoView({behavior:"smooth",block:"center"});
 }
-
-
-/* ---------- Pedido por adelantado ---------- */
-function esAdelantado(){
-  var sel = document.getElementById("tipo-pedido");
-  return !!(sel && sel.value === "adelantado");
+function esAdelantado(carrito){
+  var sel=document.getElementById("tipo-pedido-"+carrito);
+  return !!(sel && sel.value==="adelantado");
 }
 function fmtHora(min){
-  var h = Math.floor(min/60), m = min%60;
-  var ap = h >= 12 ? "p.m." : "a.m.";
-  var h12 = h % 12; if (h12 === 0) h12 = 12;
-  return h12 + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+  var h=Math.floor(min/60),m=min%60,ap=h>=12?"p.m.":"a.m.",h12=h%12; if(h12===0)h12=12;
+  return h12+":"+(m<10?"0":"")+m+" "+ap;
 }
-function llenarDiasHoras(){
-  var diaSel = document.getElementById("dia-adelantado");
-  var horaSel = document.getElementById("hora-adelantado");
-  if (!diaSel || !horaSel) return;
-  var hayB = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  var hayA = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
-  /* Solo fechas en las que se vende lo pedido:
-     barbacoa domingos · antojitos viernes a domingo · bebidas en ambos horarios */
-  function diaValido(diaSemana){
-    if (hayB) return diaSemana === 0;
-    if (hayA) return diaSemana === 5 || diaSemana === 6 || diaSemana === 0;
-    return diaSemana === 5 || diaSemana === 6 || diaSemana === 0;
-  }
-  function horasPara(diaSemana){
-    var slots = [];
-    var manana = diaSemana === 0 && !hayA;              /* barbacoa/bebidas domingo 8:00-15:30 */
-    var tarde = (diaSemana === 5 || diaSemana === 6 || diaSemana === 0) && !hayB; /* antojitos/bebidas 17:00-22:30 */
-    if (hayB && hayA){ manana = true; tarde = true; }  /* mezcla: domingo, validarAdelantado avisa separar */
-    if (manana) for (var m = 480; m <= 930; m += 30) slots.push(m);
-    if (tarde) for (var m2 = 1020; m2 <= 1350; m2 += 30) slots.push(m2);
-    return slots;
-  }
-  var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-  var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  var hoy = new Date();
-  var ahoraMin = hoy.getHours() * 60 + hoy.getMinutes();
-  var diaPrevio = diaSel.value, horaPrevia = horaSel.value;
-  diaSel.innerHTML = "";
-  for (var i = 0; i < 21; i++){
-    var d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
-    if (!diaValido(d.getDay())) continue;
-    var slotsDia = horasPara(d.getDay()).filter(function(min){ return i > 0 || min > ahoraMin; });
-    if (!slotsDia.length) continue;
-    var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-    var etiqueta = (i === 0 ? "Hoy, " : i === 1 ? "Mañana, " : "") + dias[d.getDay()] + " " + d.getDate() + " de " + meses[d.getMonth()];
-    var op = document.createElement("option");
-    op.value = iso; op.textContent = etiqueta; op.setAttribute("data-etiqueta", etiqueta);
+function diaValidoCarrito(carrito,diaSemana){
+  return carrito==="barbacoa" ? diaSemana===0 : (diaSemana===5||diaSemana===6||diaSemana===0);
+}
+function horasCarrito(carrito){
+  var slots=[],ini=carrito==="barbacoa"?480:1020,fin=carrito==="barbacoa"?930:1350;
+  for(var m=ini;m<=fin;m+=30) slots.push(m);
+  return slots;
+}
+function llenarDiasHoras(carrito){
+  var diaSel=document.getElementById("dia-adelantado-"+carrito);
+  var horaSel=document.getElementById("hora-adelantado-"+carrito);
+  if(!diaSel||!horaSel) return;
+  var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var hoy=new Date(), ahoraMin=hoy.getHours()*60+hoy.getMinutes();
+  var diaPrevio=diaSel.value, horaPrevia=horaSel.value;
+  diaSel.innerHTML="";
+  for(var i=0;i<21;i++){
+    var d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);
+    if(!diaValidoCarrito(carrito,d.getDay())) continue;
+    var slots=horasCarrito(carrito).filter(function(min){return i>0||min>ahoraMin;});
+    if(!slots.length) continue;
+    var iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    var etiqueta=(i===0?"Hoy, ":i===1?"Mañana, ":"")+dias[d.getDay()]+" "+d.getDate()+" de "+meses[d.getMonth()];
+    var op=document.createElement("option"); op.value=iso; op.textContent=etiqueta; op.setAttribute("data-etiqueta",etiqueta);
     diaSel.appendChild(op);
   }
-  if (diaPrevio && diaSel.querySelector('option[value="' + diaPrevio + '"]')) diaSel.value = diaPrevio;
-  var partes = diaSel.value.split("-");
-  var fechaSel = new Date(parseInt(partes[0],10), parseInt(partes[1],10)-1, parseInt(partes[2],10));
-  var esHoy = fechaSel.getFullYear() === hoy.getFullYear() && fechaSel.getMonth() === hoy.getMonth() && fechaSel.getDate() === hoy.getDate();
-  horaSel.innerHTML = "";
-  horasPara(fechaSel.getDay()).filter(function(min){ return !esHoy || min > ahoraMin; }).forEach(function(min){
-    var op = document.createElement("option");
-    op.value = String(min); op.textContent = fmtHora(min);
-    horaSel.appendChild(op);
+  if(diaPrevio && diaSel.querySelector('option[value="'+diaPrevio+'"]')) diaSel.value=diaPrevio;
+  var partes=diaSel.value.split("-");
+  var fechaSel=new Date(parseInt(partes[0],10),parseInt(partes[1],10)-1,parseInt(partes[2],10));
+  var esHoy=fechaSel.getFullYear()===hoy.getFullYear()&&fechaSel.getMonth()===hoy.getMonth()&&fechaSel.getDate()===hoy.getDate();
+  horaSel.innerHTML="";
+  horasCarrito(carrito).filter(function(min){return !esHoy||min>ahoraMin;}).forEach(function(min){
+    var op=document.createElement("option"); op.value=String(min); op.textContent=fmtHora(min); horaSel.appendChild(op);
   });
-  if (horaPrevia && horaSel.querySelector('option[value="' + horaPrevia + '"]')) horaSel.value = horaPrevia;
+  if(horaPrevia && horaSel.querySelector('option[value="'+horaPrevia+'"]')) horaSel.value=horaPrevia;
 }
-function ventanaEn(diaSemana, minutos){
-  return {
-    barbacoa: diaSemana === 0 && minutos >= 480 && minutos < 960,
-    antojitos: (diaSemana === 5 || diaSemana === 6 || diaSemana === 0) && minutos >= 1020 && minutos < 1380
-  };
+function ventanaCarrito(carrito,diaSemana,minutos){
+  return carrito==="barbacoa"
+    ? (diaSemana===0 && minutos>=480 && minutos<960)
+    : ((diaSemana===5||diaSemana===6||diaSemana===0) && minutos>=1020 && minutos<1380);
 }
-function datosAdelantado(){
-  llenarDiasHoras();
-  var diaSel = document.getElementById("dia-adelantado");
-  var horaSel = document.getElementById("hora-adelantado");
-  var modoSel = document.getElementById("modo-adelantado");
-  var partes = diaSel.value.split("-");
-  var fecha = new Date(parseInt(partes[0],10), parseInt(partes[1],10)-1, parseInt(partes[2],10));
-  var minutos = parseInt(horaSel.value, 10);
-  return {
-    fecha: fecha, minutos: minutos,
-    diaTexto: (diaSel.options[diaSel.selectedIndex].getAttribute("data-etiqueta") || diaSel.options[diaSel.selectedIndex].textContent),
-    horaTexto: fmtHora(minutos),
-    modo: modoSel.value === "entrega" ? "Entrega a domicilio" : "Recogida en el local"
-  };
+function datosAdelantado(carrito){
+  llenarDiasHoras(carrito);
+  var diaSel=document.getElementById("dia-adelantado-"+carrito);
+  var horaSel=document.getElementById("hora-adelantado-"+carrito);
+  var modoSel=document.getElementById("modo-adelantado-"+carrito);
+  var partes=diaSel.value.split("-");
+  var fecha=new Date(parseInt(partes[0],10),parseInt(partes[1],10)-1,parseInt(partes[2],10));
+  var minutos=parseInt(horaSel.value,10);
+  return {fecha:fecha,minutos:minutos,
+    diaTexto:(diaSel.options[diaSel.selectedIndex].getAttribute("data-etiqueta")||diaSel.options[diaSel.selectedIndex].textContent),
+    horaTexto:fmtHora(minutos),
+    modo:modoSel.value==="entrega"?"Entrega a domicilio":"Recogida en el local"};
 }
-function validarAdelantado(){
-  var d = datosAdelantado();
-  var hayB = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  var hayA = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
-  var hayBeb = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
-  if (hayB && hayA) return "La barbacoa (domingos 8:00 a.m.–4:00 p.m.) y los antojitos (viernes a domingo 5:00–11:00 p.m.) tienen horarios distintos: haz un pedido para cada horario, por favor.";
-  var cuando = new Date(d.fecha.getFullYear(), d.fecha.getMonth(), d.fecha.getDate(), Math.floor(d.minutos/60), d.minutos%60);
-  if (cuando.getTime() < Date.now() - 5*60000) return "Ese día y hora ya pasaron. Elige un horario próximo, por favor.";
-  var v = ventanaEn(d.fecha.getDay(), d.minutos);
-  if (hayB && !v.barbacoa) return "La barbacoa solo se entrega los domingos de 8:00 a.m. a 4:00 p.m. Elige un domingo en ese horario.";
-  if (hayA && !v.antojitos) return "Los antojitos solo se entregan viernes, sábado y domingo de 5:00 a 11:00 p.m. Elige un día y hora en ese horario.";
-  if (hayBeb && !hayB && !hayA && !v.barbacoa && !v.antojitos) return "Los refrescos y bebidas se entregan en horario de barbacoa (domingos 8:00 a.m.–4:00 p.m.) o de antojitos (viernes a domingo 5:00–11:00 p.m.). Elige un día y hora en esos horarios.";
+function validarAdelantado(carrito){
+  var d=datosAdelantado(carrito);
+  var cuando=new Date(d.fecha.getFullYear(),d.fecha.getMonth(),d.fecha.getDate(),Math.floor(d.minutos/60),d.minutos%60);
+  if(cuando.getTime()<Date.now()-5*60000) return "Ese día y hora ya pasaron. Elige un horario próximo, por favor.";
+  if(!ventanaCarrito(carrito,d.fecha.getDay(),d.minutos))
+    return carrito==="barbacoa"
+      ? "La barbacoa solo se entrega los domingos de 8:00 a.m. a 4:00 p.m. Elige un domingo en ese horario."
+      : "Los antojitos solo se entregan viernes, sábado y domingo de 5:00 a 11:00 p.m. Elige un día y hora en ese horario.";
   return "";
 }
-function activarAdelantadoProximaApertura(){
-  llenarDiasHoras();
-  var hayB = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  var hayA = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
-  var ahora = new Date();
-  for (var i = 0; i < 14; i++){
-    var d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i);
-    var candidatos = [];
-    if (hayB || (!hayB && !hayA)) candidatos.push(480);
-    if (hayA || (!hayB && !hayA)) candidatos.push(1020);
-    for (var j = 0; j < candidatos.length; j++){
-      var min = candidatos[j];
-      var v = ventanaEn(d.getDay(), min);
-      var ok = hayB ? v.barbacoa : hayA ? v.antojitos : (v.barbacoa || v.antojitos);
-      if (!ok) continue;
-      var cuando = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(min/60), min%60);
-      if (cuando.getTime() <= ahora.getTime()) continue;
-      var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-      document.getElementById("dia-adelantado").value = iso;
-      document.getElementById("hora-adelantado").value = String(min);
-      document.getElementById("tipo-pedido").value = "adelantado";
-      document.getElementById("adelantado-campos").style.display = "";
-      render();
-      return;
-    }
+function activarAdelantadoProximaApertura(carrito){
+  llenarDiasHoras(carrito);
+  var ahora=new Date(), min=carrito==="barbacoa"?480:1020;
+  for(var i=0;i<14;i++){
+    var d=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+i);
+    if(!ventanaCarrito(carrito,d.getDay(),min)) continue;
+    var cuando=new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(min/60),min%60);
+    if(cuando.getTime()<=ahora.getTime()) continue;
+    var iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    document.getElementById("dia-adelantado-"+carrito).value=iso;
+    document.getElementById("hora-adelantado-"+carrito).value=String(min);
+    document.getElementById("tipo-pedido-"+carrito).value="adelantado";
+    document.getElementById("adelantado-campos-"+carrito).style.display="";
+    render(); return;
   }
 }
-document.getElementById("tipo-pedido").addEventListener("change", function(){
-  llenarDiasHoras();
-  document.getElementById("adelantado-campos").style.display = esAdelantado() ? "" : "none";
-  render();
-});
-llenarDiasHoras();
-document.getElementById("dia-adelantado").addEventListener("change", llenarDiasHoras);
-
-document.getElementById("form-pedido").addEventListener("submit", function(ev){
-  ev.preventDefault();
-  var aviso = document.getElementById("aviso");
-  aviso.classList.remove("visible");
-
-  var t = totales();
-  if (t.piezas === 0){
-    mostrarAviso("Tu pedido está vacío. Agrega al menos un platillo con el botón +. Recuerda los horarios para enviar: barbacoa domingos 8:00 a.m.–4:00 p.m. y antojitos viernes a domingo 5:00–11:00 p.m.");
-    abrirMenu(estadoMenu("antojitos").abierto && !estadoMenu("menu").abierto ? "antojitos" : "menu", true);
-    return;
-  }
-
-  var hayBarbacoa = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  var hayAntojitos = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
-  var hayBebidas = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
-  if (esAdelantado()){
-    var errorAdelantado = validarAdelantado();
-    if (errorAdelantado){ mostrarAviso(errorAdelantado); return; }
-  } else {
-    var cerradoAhora =
-      (hayBarbacoa && !estadoMenu("menu").abierto) ||
-      (hayAntojitos && !estadoMenu("antojitos").abierto) ||
-      (hayBebidas && !hayBarbacoa && !hayAntojitos && !estadoMenu("menu").abierto && !estadoMenu("antojitos").abierto);
-    if (cerradoAhora){
-      activarAdelantadoProximaApertura();
-      mostrarAviso("Ahora está cerrado, pero ya te lo dejé como PEDIDO POR ADELANTADO para la próxima apertura. Revisa el día y la hora arriba, ajústalos si quieres, y vuelve a tocar «Enviar pedido por WhatsApp».");
-      document.getElementById("tipo-pedido").scrollIntoView({ behavior: "smooth", block: "center" });
+function esEntrega(carrito){ return document.getElementById("modo-adelantado-"+carrito).value==="entrega"; }
+function actualizarDomicilio(carrito){
+  document.getElementById("domicilio-campo-"+carrito).style.display=esEntrega(carrito)?"":"none";
+}
+CARRITOS.forEach(function(carrito){
+  document.getElementById("modo-adelantado-"+carrito).addEventListener("change",function(){actualizarDomicilio(carrito);});
+  actualizarDomicilio(carrito);
+  document.getElementById("tipo-pedido-"+carrito).addEventListener("change",function(){
+    llenarDiasHoras(carrito);
+    document.getElementById("adelantado-campos-"+carrito).style.display=esAdelantado(carrito)?"":"none";
+    render();
+  });
+  llenarDiasHoras(carrito);
+  document.getElementById("dia-adelantado-"+carrito).addEventListener("change",function(){llenarDiasHoras(carrito);});
+  document.getElementById("form-pedido-"+carrito).addEventListener("submit",function(ev){
+    ev.preventDefault();
+    document.getElementById("aviso-"+carrito).classList.remove("visible");
+    var t=totales(carrito), nombreCarrito=carrito==="barbacoa"?"Barbacoa":"Antojitos";
+    if(t.piezas===0){
+      mostrarAviso(carrito,"Tu pedido de "+nombreCarrito+" está vacío. Agrega al menos un platillo con el botón +.");
+      abrirMenu(carrito==="barbacoa"?"menu":"antojitos",true);
       return;
     }
-  }
-
-  var nombre = document.getElementById("nombre").value.trim();
-  var nota = document.getElementById("nota").value.trim();
-
-  var lineas = [];
-  if (esAdelantado()){
-    var da = datosAdelantado();
-    lineas.push("Hola L.A.M., quiero hacer un PEDIDO POR ADELANTADO:");
-    lineas.push("Día: " + da.diaTexto);
-    lineas.push("Hora: " + da.horaTexto);
-    lineas.push(da.modo);
-  } else {
-    lineas.push("Hola L.A.M., quiero hacer un pedido:");
-  }
-  lineas.push("");
-  MENU.forEach(function(item){
-    var c = cantidades[item.id];
-    if (c === 0) return;
-    var precioTxt = dinero(item.precio) + (item.unidad ? " " + item.unidad : "");
-    lineas.push("• " + c + " x " + item.nombre + " (" + precioTxt + ") = " + dinero(c * item.precio));
+    var domicilio=document.getElementById("domicilio-"+carrito).value.trim();
+    if(esEntrega(carrito) && !domicilio){
+      mostrarAviso(carrito,"Elegiste entrega a domicilio: escribe tu domicilio (calle, número, colonia y referencia) para poder enviar tu pedido.");
+      document.getElementById("domicilio-"+carrito).focus();
+      return;
+    }
+    if(esAdelantado(carrito)){
+      var err=validarAdelantado(carrito);
+      if(err){mostrarAviso(carrito,err);return;}
+    } else if(!abiertoCarrito(carrito)){
+      activarAdelantadoProximaApertura(carrito);
+      mostrarAviso(carrito,"Ahora está cerrado, pero ya te lo dejé como PEDIDO POR ADELANTADO para la próxima apertura. Revisa el día y la hora arriba, ajústalos si quieres, y vuelve a tocar «Enviar pedido por WhatsApp».");
+      document.getElementById("tipo-pedido-"+carrito).scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    var nombre=document.getElementById("nombre-"+carrito).value.trim();
+    var nota=document.getElementById("nota-"+carrito).value.trim();
+    var lineas=[];
+    if(esAdelantado(carrito)){
+      var da=datosAdelantado(carrito);
+      lineas.push("Hola L.A.M., quiero hacer un PEDIDO POR ADELANTADO DE "+nombreCarrito.toUpperCase()+":");
+      lineas.push("Día: "+da.diaTexto); lineas.push("Hora: "+da.horaTexto); lineas.push(da.modo);
+      if(esEntrega(carrito)) lineas.push("Domicilio: "+domicilio);
+    } else {
+      lineas.push("Hola L.A.M., quiero hacer un pedido de "+nombreCarrito+":");
+      lineas.push(esEntrega(carrito)?"Entrega a domicilio":"Recogida en el local");
+      if(esEntrega(carrito)) lineas.push("Domicilio: "+domicilio);
+    }
+    lineas.push("");
+    itemsDe(carrito).forEach(function(item){
+      var c=carritos[carrito][item.id]; if(c===0) return;
+      var precioTxt=dinero(item.precio)+(item.unidad?" "+item.unidad:"");
+      lineas.push("• "+c+" x "+item.nombre+" ("+precioTxt+") = "+dinero(c*item.precio));
+    });
+    lineas.push(""); lineas.push("Total: "+dinero(t.total)); lineas.push("");
+    if(nombre) lineas.push("Nombre: "+nombre);
+    if(nota) lineas.push("Nota: "+nota);
+    lineas.push(""); lineas.push("¡Gracias!");
+    window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(lineas.join("\n")),"_blank");
   });
-  lineas.push("");
-  lineas.push("Total: " + dinero(t.total));
-  lineas.push("");
-  if (nombre) lineas.push("Nombre: " + nombre);
-  if (nota) lineas.push("Nota: " + nota);
-  lineas.push("");
-  lineas.push("¡Gracias!");
-
-  var url = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(lineas.join("\n"));
-  window.open(url, "_blank");
 });
 
 
