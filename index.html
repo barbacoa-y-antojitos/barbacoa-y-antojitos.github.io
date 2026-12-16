@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-144007";
+  var V="20261216-144550";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -535,19 +535,19 @@ function tarjeta(item, sufijo){
   var precioHtml = '<span class="precio">' + dinero(item.precio) +
     (item.unidad ? ' <small>' + item.unidad + '</small>' : '') + '</span>';
   return '' +
-  '<article class="card' + (esBebida ? ' bebida' : '') + '" id="card-' + item.id + sufijo + '">' +
+  '<article class="card' + (esBebida ? ' bebida' : '') + '" data-item="' + item.id + '" id="card-' + item.id + sufijo + '">' +
     '<span class="check">En tu pedido ✓</span>' +
     '<figure class="card-foto"><img src="' + item.foto + '" alt="' + item.alt + '" width="' + (esBebida ? 560 : 800) + '" height="' + (esBebida ? 700 : 500) + '" loading="eager" decoding="async"></figure>' +
     '<div class="card-body">' +
       '<h3>' + item.nombre + '</h3>' +
       '<p class="desc">' + item.desc + '</p>' +
       '<div class="precio-row">' + precioHtml + '</div>' +
-      '<div class="subtotal-linea" id="sub-' + item.id + sufijo + '"></div>' +
+      '<div class="subtotal-linea" data-sub="' + item.id + '" id="sub-' + item.id + sufijo + '"></div>' +
       '<div class="qty">' +
         '<span class="lbl">Cantidad</span>' +
         '<div class="qty-ctrl">' +
           '<button type="button" class="qty-btn menos" data-id="' + item.id + '" data-delta="-1" aria-label="Quitar uno: ' + item.nombre + '" disabled>−</button>' +
-          '<span class="qty-num" id="num-' + item.id + sufijo + '" aria-live="polite">0</span>' +
+          '<span class="qty-num" data-num="' + item.id + '" id="num-' + item.id + sufijo + '" aria-live="polite">0</span>' +
           '<button type="button" class="qty-btn mas" data-id="' + item.id + '" data-delta="1" aria-label="Agregar uno: ' + item.nombre + '">+</button>' +
         '</div>' +
       '</div>' +
@@ -556,9 +556,9 @@ function tarjeta(item, sufijo){
 }
 
 document.getElementById("grid-barbacoa").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "barbacoa"; }).map(tarjeta).join("");
+  MENU.filter(function(i){ return i.grupo === "barbacoa"; }).map(function(i){ return tarjeta(i, ""); }).join("");
 document.getElementById("grid-antojitos").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "antojitos"; }).map(tarjeta).join("");
+  MENU.filter(function(i){ return i.grupo === "antojitos"; }).map(function(i){ return tarjeta(i, ""); }).join("");
 document.getElementById("grid-bebidas").innerHTML =
   MENU.filter(function(i){ return i.grupo === "bebidas"; }).map(function(i){ return tarjeta(i, ""); }).join("");
 document.getElementById("grid-bebidas-barbacoa").innerHTML =
@@ -580,13 +580,10 @@ function render(){
   var antojitosAbiertos = estadoMenu("antojitos").abierto;
   MENU.forEach(function(item){
     var c = cantidades[item.id];
-    ["", "-barbacoa"].forEach(function(suf){
-      var num = document.getElementById("num-" + item.id + suf);
-      if (!num) return;
-      num.textContent = c;
-      document.getElementById("card-" + item.id + suf).classList.toggle("en-pedido", c > 0);
-      document.getElementById("sub-" + item.id + suf).textContent =
-        c > 0 ? c + " × " + dinero(item.precio) + " = " + dinero(c * item.precio) : "";
+    document.querySelectorAll('[data-num="' + item.id + '"]').forEach(function(num){ num.textContent = c; });
+    document.querySelectorAll('[data-item="' + item.id + '"]').forEach(function(card){ card.classList.toggle("en-pedido", c > 0); });
+    document.querySelectorAll('[data-sub="' + item.id + '"]').forEach(function(sub){
+      sub.textContent = c > 0 ? c + " × " + dinero(item.precio) + " = " + dinero(c * item.precio) : "";
     });
     document.querySelectorAll('.qty-btn.menos[data-id="' + item.id + '"]').forEach(function(menos){
       menos.disabled = c === 0;
