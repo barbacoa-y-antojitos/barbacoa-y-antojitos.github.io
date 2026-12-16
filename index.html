@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261214-191845";
+  var V="20261216-142623";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -68,6 +68,7 @@ a{color:inherit}
 .wrap{width:min(1060px,100% - 32px);margin-inline:auto}
 h1,h2,h3{font-family:"Bowlby One",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0}
 button,input,textarea,select{font:inherit}
+.campo select{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
 
 /* ---------- Hero ---------- */
 .hero{padding:22px 0 8px;text-align:center}
@@ -365,7 +366,11 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
       <p>Sabor tradicional con el mejor gusto. Tacos bien servidos con consomé delicioso, ¡un platillo 100% mexicano!</p>
       <p class="aviso-horario" id="aviso-horario-menu"></p>
     </div>
+    <h3 class="sub-sec">Comida</h3>
     <div class="grid" id="grid-barbacoa"></div>
+    <h3 class="sub-sec">Refrescos y bebidas</h3>
+    <p class="nota-precios">También puedes pedir tus refrescos y bebidas con tu barbacoa, aquí mismo.</p>
+    <div class="grid grid-bebidas" id="grid-bebidas-barbacoa"></div>
   </section>
 
   <section id="antojitos" class="menu-desplegable" aria-labelledby="titulo-antojitos">
@@ -380,7 +385,7 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
     </figure>
     <h3 class="sub-sec">Comida</h3>
     <div class="grid" id="grid-antojitos"></div>
-    <h3 class="sub-sec">Bebidas</h3>
+    <h3 class="sub-sec">Refrescos y bebidas</h3>
     <div class="grid grid-bebidas" id="grid-bebidas"></div>
     <p class="nota-precios">Todos los precios ya están en el menú. Tu total suma la comida, las bebidas y la barbacoa que agregues.</p>
   </section>
@@ -393,6 +398,31 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
       <div class="resumen" id="resumen" aria-live="polite"></div>
 
       <form id="form-pedido" novalidate>
+        <div class="campo">
+          <label for="tipo-pedido">¿Cuándo quieres tu pedido?</label>
+          <select id="tipo-pedido">
+            <option value="ahora">Para ahora (en horario de atención)</option>
+            <option value="adelantado">Por adelantado (elige día y hora)</option>
+          </select>
+        </div>
+        <div id="adelantado-campos" style="display:none">
+          <div class="campo">
+            <label for="dia-adelantado">Día de entrega / recogida</label>
+            <select id="dia-adelantado"></select>
+          </div>
+          <div class="campo">
+            <label for="hora-adelantado">Hora</label>
+            <select id="hora-adelantado"></select>
+          </div>
+          <div class="campo">
+            <label for="modo-adelantado">¿Entrega o recogida?</label>
+            <select id="modo-adelantado">
+              <option value="recogida">Recogida en el local</option>
+              <option value="entrega">Entrega a domicilio</option>
+            </select>
+          </div>
+          <p class="enviar-nota">Pedido por adelantado: elige un día y hora dentro del horario de lo que pides. Barbacoa: domingos 8:00 a.m.–4:00 p.m. · Antojitos: viernes a domingo 5:00–11:00 p.m. · Refrescos y bebidas: en cualquiera de los dos horarios.</p>
+        </div>
         <div class="campo">
           <label for="nombre">Tu nombre</label>
           <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Ej. María López">
@@ -473,24 +503,25 @@ MENU.forEach(function(item){ cantidades[item.id] = 0; });
 
 function dinero(n){ return "$" + n.toLocaleString("es-MX"); }
 
-function tarjeta(item){
+function tarjeta(item, sufijo){
+  sufijo = sufijo || "";
   var esBebida = item.grupo === "bebidas";
   var precioHtml = '<span class="precio">' + dinero(item.precio) +
     (item.unidad ? ' <small>' + item.unidad + '</small>' : '') + '</span>';
   return '' +
-  '<article class="card' + (esBebida ? ' bebida' : '') + '" id="card-' + item.id + '">' +
+  '<article class="card' + (esBebida ? ' bebida' : '') + '" id="card-' + item.id + sufijo + '">' +
     '<span class="check">En tu pedido ✓</span>' +
     '<figure class="card-foto"><img src="' + item.foto + '" alt="' + item.alt + '" width="' + (esBebida ? 560 : 800) + '" height="' + (esBebida ? 700 : 500) + '" loading="eager" decoding="async"></figure>' +
     '<div class="card-body">' +
       '<h3>' + item.nombre + '</h3>' +
       '<p class="desc">' + item.desc + '</p>' +
       '<div class="precio-row">' + precioHtml + '</div>' +
-      '<div class="subtotal-linea" id="sub-' + item.id + '"></div>' +
+      '<div class="subtotal-linea" id="sub-' + item.id + sufijo + '"></div>' +
       '<div class="qty">' +
         '<span class="lbl">Cantidad</span>' +
         '<div class="qty-ctrl">' +
           '<button type="button" class="qty-btn menos" data-id="' + item.id + '" data-delta="-1" aria-label="Quitar uno: ' + item.nombre + '" disabled>−</button>' +
-          '<span class="qty-num" id="num-' + item.id + '" aria-live="polite">0</span>' +
+          '<span class="qty-num" id="num-' + item.id + sufijo + '" aria-live="polite">0</span>' +
           '<button type="button" class="qty-btn mas" data-id="' + item.id + '" data-delta="1" aria-label="Agregar uno: ' + item.nombre + '">+</button>' +
         '</div>' +
       '</div>' +
@@ -503,7 +534,9 @@ document.getElementById("grid-barbacoa").innerHTML =
 document.getElementById("grid-antojitos").innerHTML =
   MENU.filter(function(i){ return i.grupo === "antojitos"; }).map(tarjeta).join("");
 document.getElementById("grid-bebidas").innerHTML =
-  MENU.filter(function(i){ return i.grupo === "bebidas"; }).map(tarjeta).join("");
+  MENU.filter(function(i){ return i.grupo === "bebidas"; }).map(function(i){ return tarjeta(i, ""); }).join("");
+document.getElementById("grid-bebidas-barbacoa").innerHTML =
+  MENU.filter(function(i){ return i.grupo === "bebidas"; }).map(function(i){ return tarjeta(i, "-barbacoa"); }).join("");
 
 function totales(){
   var piezas = 0, total = 0;
@@ -520,12 +553,17 @@ function render(){
   var antojitosAbiertos = estadoMenu("antojitos").abierto;
   MENU.forEach(function(item){
     var c = cantidades[item.id];
-    document.getElementById("num-" + item.id).textContent = c;
-    document.getElementById("card-" + item.id).classList.toggle("en-pedido", c > 0);
-    document.getElementById("sub-" + item.id).textContent =
-      c > 0 ? c + " × " + dinero(item.precio) + " = " + dinero(c * item.precio) : "";
-    var menos = document.querySelector('.qty-btn.menos[data-id="' + item.id + '"]');
-    if (menos) menos.disabled = c === 0;
+    ["", "-barbacoa"].forEach(function(suf){
+      var num = document.getElementById("num-" + item.id + suf);
+      if (!num) return;
+      num.textContent = c;
+      document.getElementById("card-" + item.id + suf).classList.toggle("en-pedido", c > 0);
+      document.getElementById("sub-" + item.id + suf).textContent =
+        c > 0 ? c + " × " + dinero(item.precio) + " = " + dinero(c * item.precio) : "";
+    });
+    document.querySelectorAll('.qty-btn.menos[data-id="' + item.id + '"]').forEach(function(menos){
+      menos.disabled = c === 0;
+    });
   });
 
   var t = totales();
@@ -552,7 +590,9 @@ function render(){
   }
 
   var hayBarbacoa = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  var hayAntojitos = MENU.some(function(i){ return i.grupo !== "barbacoa" && cantidades[i.id] > 0; });
+  var hayAntojitos = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
+  var hayBebidas = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
+  var adelantado = esAdelantado();
   var bloqueos = [];
   if (hayBarbacoa && !barbacoaAbierta){
     var abreB = estadoMenu("menu").abre;
@@ -562,16 +602,22 @@ function render(){
     var abreA = estadoMenu("antojitos").abre;
     bloqueos.push("los antojitos están cerrados (" + abreA.charAt(0).toLowerCase() + abreA.slice(1) + ")");
   }
+  if (hayBebidas && !hayBarbacoa && !hayAntojitos && !barbacoaAbierta && !antojitosAbiertos){
+    bloqueos.push("ahora está cerrado");
+  }
+  if (adelantado) bloqueos = [];
   var notaHorario = document.getElementById("nota-horario-pedido");
   var btnEnviar = document.getElementById("btn-enviar");
   if (bloqueos.length){
-    notaHorario.textContent = "Ahora no se puede enviar tu pedido porque " + bloqueos.join(" y ") +
-      ". Déjalo armado aquí y envíalo en horario: barbacoa domingos 8:00 a.m.–4:00 p.m. · antojitos viernes a domingo 5:00–11:00 p.m.";
+    notaHorario.textContent = "Ahora está cerrado (" + bloqueos.join(" y ") +
+      "), pero puedes pedir POR ADELANTADO: elige arriba «Por adelantado», tu día y hora, y envíalo desde ahorita.";
     notaHorario.classList.add("bloqueada");
     btnEnviar.classList.add("bloqueado");
     btnEnviar.setAttribute("aria-disabled", "true");
   } else {
-    notaHorario.textContent = "Horarios para enviar pedidos: barbacoa domingos de 8:00 a.m. a 4:00 p.m. · antojitos viernes, sábado y domingo de 5:00 a 11:00 p.m.";
+    notaHorario.textContent = adelantado
+      ? "Pedido por adelantado: revisa tu día y hora arriba y envíalo por WhatsApp."
+      : "Horarios: barbacoa domingos de 8:00 a.m. a 4:00 p.m. · antojitos viernes, sábado y domingo de 5:00 a 11:00 p.m. Fuera de horario puedes pedir por adelantado.";
     notaHorario.classList.remove("bloqueada");
     btnEnviar.classList.remove("bloqueado");
     btnEnviar.setAttribute("aria-disabled", "false");
@@ -594,6 +640,111 @@ function mostrarAviso(texto){
   aviso.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+
+/* ---------- Pedido por adelantado ---------- */
+function esAdelantado(){
+  var sel = document.getElementById("tipo-pedido");
+  return !!(sel && sel.value === "adelantado");
+}
+function fmtHora(min){
+  var h = Math.floor(min/60), m = min%60;
+  var ap = h >= 12 ? "p.m." : "a.m.";
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  return h12 + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+}
+function llenarDiasHoras(){
+  var diaSel = document.getElementById("dia-adelantado");
+  var horaSel = document.getElementById("hora-adelantado");
+  if (!diaSel || diaSel.options.length) return;
+  var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var hoy = new Date();
+  for (var i = 0; i < 14; i++){
+    var d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
+    var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    var etiqueta = (i === 0 ? "Hoy, " : i === 1 ? "Mañana, " : "") + dias[d.getDay()] + " " + d.getDate() + " de " + meses[d.getMonth()];
+    var op = document.createElement("option");
+    op.value = iso; op.textContent = etiqueta; op.setAttribute("data-etiqueta", etiqueta);
+    diaSel.appendChild(op);
+  }
+  var slots = [];
+  for (var m = 480; m <= 930; m += 30) slots.push(m);       /* barbacoa 8:00-15:30 */
+  for (var m2 = 1020; m2 <= 1350; m2 += 30) slots.push(m2); /* antojitos 17:00-22:30 */
+  slots.forEach(function(min){
+    var op = document.createElement("option");
+    op.value = String(min); op.textContent = fmtHora(min);
+    horaSel.appendChild(op);
+  });
+}
+function ventanaEn(diaSemana, minutos){
+  return {
+    barbacoa: diaSemana === 0 && minutos >= 480 && minutos < 960,
+    antojitos: (diaSemana === 5 || diaSemana === 6 || diaSemana === 0) && minutos >= 1020 && minutos < 1380
+  };
+}
+function datosAdelantado(){
+  llenarDiasHoras();
+  var diaSel = document.getElementById("dia-adelantado");
+  var horaSel = document.getElementById("hora-adelantado");
+  var modoSel = document.getElementById("modo-adelantado");
+  var partes = diaSel.value.split("-");
+  var fecha = new Date(parseInt(partes[0],10), parseInt(partes[1],10)-1, parseInt(partes[2],10));
+  var minutos = parseInt(horaSel.value, 10);
+  return {
+    fecha: fecha, minutos: minutos,
+    diaTexto: (diaSel.options[diaSel.selectedIndex].getAttribute("data-etiqueta") || diaSel.options[diaSel.selectedIndex].textContent),
+    horaTexto: fmtHora(minutos),
+    modo: modoSel.value === "entrega" ? "Entrega a domicilio" : "Recogida en el local"
+  };
+}
+function validarAdelantado(){
+  var d = datosAdelantado();
+  var hayB = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
+  var hayA = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
+  var hayBeb = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
+  if (hayB && hayA) return "La barbacoa (domingos 8:00 a.m.–4:00 p.m.) y los antojitos (viernes a domingo 5:00–11:00 p.m.) tienen horarios distintos: haz un pedido para cada horario, por favor.";
+  var cuando = new Date(d.fecha.getFullYear(), d.fecha.getMonth(), d.fecha.getDate(), Math.floor(d.minutos/60), d.minutos%60);
+  if (cuando.getTime() < Date.now() - 5*60000) return "Ese día y hora ya pasaron. Elige un horario próximo, por favor.";
+  var v = ventanaEn(d.fecha.getDay(), d.minutos);
+  if (hayB && !v.barbacoa) return "La barbacoa solo se entrega los domingos de 8:00 a.m. a 4:00 p.m. Elige un domingo en ese horario.";
+  if (hayA && !v.antojitos) return "Los antojitos solo se entregan viernes, sábado y domingo de 5:00 a 11:00 p.m. Elige un día y hora en ese horario.";
+  if (hayBeb && !hayB && !hayA && !v.barbacoa && !v.antojitos) return "Los refrescos y bebidas se entregan en horario de barbacoa (domingos 8:00 a.m.–4:00 p.m.) o de antojitos (viernes a domingo 5:00–11:00 p.m.). Elige un día y hora en esos horarios.";
+  return "";
+}
+function activarAdelantadoProximaApertura(){
+  llenarDiasHoras();
+  var hayB = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
+  var hayA = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
+  var ahora = new Date();
+  for (var i = 0; i < 14; i++){
+    var d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i);
+    var candidatos = [];
+    if (hayB || (!hayB && !hayA)) candidatos.push(480);
+    if (hayA || (!hayB && !hayA)) candidatos.push(1020);
+    for (var j = 0; j < candidatos.length; j++){
+      var min = candidatos[j];
+      var v = ventanaEn(d.getDay(), min);
+      var ok = hayB ? v.barbacoa : hayA ? v.antojitos : (v.barbacoa || v.antojitos);
+      if (!ok) continue;
+      var cuando = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(min/60), min%60);
+      if (cuando.getTime() <= ahora.getTime()) continue;
+      var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+      document.getElementById("dia-adelantado").value = iso;
+      document.getElementById("hora-adelantado").value = String(min);
+      document.getElementById("tipo-pedido").value = "adelantado";
+      document.getElementById("adelantado-campos").style.display = "";
+      render();
+      return;
+    }
+  }
+}
+document.getElementById("tipo-pedido").addEventListener("change", function(){
+  llenarDiasHoras();
+  document.getElementById("adelantado-campos").style.display = esAdelantado() ? "" : "none";
+  render();
+});
+llenarDiasHoras();
+
 document.getElementById("form-pedido").addEventListener("submit", function(ev){
   ev.preventDefault();
   var aviso = document.getElementById("aviso");
@@ -607,21 +758,37 @@ document.getElementById("form-pedido").addEventListener("submit", function(ev){
   }
 
   var hayBarbacoa = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
-  if (hayBarbacoa && !estadoMenu("menu").abierto){
-    mostrarAviso("La barbacoa está cerrada ahora: los pedidos solo se envían los domingos de 8:00 a.m. a 4:00 p.m. Tu pedido queda armado aquí; envíalo cuando abra. " + estadoMenu("menu").abre + ".");
-    return;
-  }
-  var hayAntojitos = MENU.some(function(i){ return i.grupo !== "barbacoa" && cantidades[i.id] > 0; });
-  if (hayAntojitos && !estadoMenu("antojitos").abierto){
-    mostrarAviso("Los antojitos están cerrados ahora: los pedidos solo se envían viernes, sábado y domingo de 5:00 a 11:00 p.m. Tu pedido queda armado aquí; envíalo cuando abra. " + estadoMenu("antojitos").abre + ".");
-    return;
+  var hayAntojitos = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
+  var hayBebidas = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
+  if (esAdelantado()){
+    var errorAdelantado = validarAdelantado();
+    if (errorAdelantado){ mostrarAviso(errorAdelantado); return; }
+  } else {
+    var cerradoAhora =
+      (hayBarbacoa && !estadoMenu("menu").abierto) ||
+      (hayAntojitos && !estadoMenu("antojitos").abierto) ||
+      (hayBebidas && !hayBarbacoa && !hayAntojitos && !estadoMenu("menu").abierto && !estadoMenu("antojitos").abierto);
+    if (cerradoAhora){
+      activarAdelantadoProximaApertura();
+      mostrarAviso("Ahora está cerrado, pero ya te lo dejé como PEDIDO POR ADELANTADO para la próxima apertura. Revisa el día y la hora arriba, ajústalos si quieres, y vuelve a tocar «Enviar pedido por WhatsApp».");
+      document.getElementById("tipo-pedido").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
   }
 
   var nombre = document.getElementById("nombre").value.trim();
   var nota = document.getElementById("nota").value.trim();
 
   var lineas = [];
-  lineas.push("Hola L.A.M., quiero hacer un pedido:");
+  if (esAdelantado()){
+    var da = datosAdelantado();
+    lineas.push("Hola L.A.M., quiero hacer un PEDIDO POR ADELANTADO:");
+    lineas.push("Día: " + da.diaTexto);
+    lineas.push("Hora: " + da.horaTexto);
+    lineas.push(da.modo);
+  } else {
+    lineas.push("Hola L.A.M., quiero hacer un pedido:");
+  }
   lineas.push("");
   MENU.forEach(function(item){
     var c = cantidades[item.id];
