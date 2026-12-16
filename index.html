@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-143700";
+  var V="20261216-144007";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -18,7 +18,9 @@
   function check(){
     fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null;}).then(function(t){
       if(!t)return; t=t.trim();
-      if(t&&t!==V){
+      /* Solo recargar si version.txt es MAS NUEVA que esta pagina.
+         Si el CDN aun sirve una version vieja, no recargar: eso reiniciaba el pedido. */
+      if(t&&t>V){
         var key="lam-retry-"+t, n=0;
         try{n=parseInt(sessionStorage.getItem(key)||"0",10)||0;}catch(e){}
         if(n>=2)return;
