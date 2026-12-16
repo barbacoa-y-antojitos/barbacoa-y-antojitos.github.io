@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-205148";
+  var V="20261216-150524";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -241,6 +241,7 @@ section{padding:34px 0 6px}
 .resumen li .nom{flex:1}
 .resumen li .imp{font-variant-numeric:tabular-nums;white-space:nowrap}
 .resumen li .imp.por-confirmar{color:#8a6a3d;font-size:.9rem}
+.envio-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;font-weight:800}
 .total-row{
   display:flex;justify-content:space-between;align-items:baseline;gap:12px;
   border-top:2px solid #ecd9ac;margin-top:14px;padding-top:12px;font-weight:900;
@@ -423,6 +424,10 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
           <label for="domicilio-barbacoa">Tu domicilio (calle, número, colonia y referencia)</label>
           <textarea id="domicilio-barbacoa" autocomplete="street-address" placeholder="Ej. Calle Hidalgo 25, colonia Centro, frente a la iglesia"></textarea>
         </div>
+        <div class="campo" id="envio-campo-barbacoa" style="display:none">
+          <label for="envio-barbacoa">Envío a domicilio (lo que gustes dar)</label>
+          <select id="envio-barbacoa"><option value="20" selected>Envío: $20</option><option value="50">Envío: $50</option></select>
+        </div>
         <div id="adelantado-campos-barbacoa" style="display:none">
           <div class="campo"><label for="dia-adelantado-barbacoa">Día de entrega / recogida</label><select id="dia-adelantado-barbacoa"></select></div>
           <div class="campo"><label for="hora-adelantado-barbacoa">Hora</label><select id="hora-adelantado-barbacoa"></select></div>
@@ -455,6 +460,10 @@ footer a.tel{color:var(--yellow);font-weight:900;text-decoration:none;display:in
         <div class="campo" id="domicilio-campo-antojitos" style="display:none">
           <label for="domicilio-antojitos">Tu domicilio (calle, número, colonia y referencia)</label>
           <textarea id="domicilio-antojitos" autocomplete="street-address" placeholder="Ej. Calle Hidalgo 25, colonia Centro, frente a la iglesia"></textarea>
+        </div>
+        <div class="campo" id="envio-campo-antojitos" style="display:none">
+          <label for="envio-antojitos">Envío a domicilio (lo que gustes dar)</label>
+          <select id="envio-antojitos"><option value="20" selected>Envío: $20</option><option value="50">Envío: $50</option></select>
         </div>
         <div id="adelantado-campos-antojitos" style="display:none">
           <div class="campo"><label for="dia-adelantado-antojitos">Día de entrega / recogida</label><select id="dia-adelantado-antojitos"></select></div>
@@ -613,7 +622,9 @@ function render(){
         var c=carritos[carrito][item.id];
         return '<li><img class="mini" src="'+item.foto+'" alt="'+item.alt+'" width="52" height="52"><span class="cant">'+c+'×</span><span class="nom">'+item.nombre+'</span><span class="imp">'+dinero(c*item.precio)+'</span></li>';
       }).join("");
-      resumen.innerHTML='<ul>'+filas+'</ul><div class="total-row"><span>Total</span><span class="monto">'+dinero(t.total)+'</span></div>';
+      var envio=envioDe(carrito);
+      var envioHtml=envio>0?'<div class="envio-row"><span>Subtotal</span><span>'+dinero(t.total)+'</span></div><div class="envio-row"><span>Envío a domicilio</span><span>'+dinero(envio)+'</span></div>':'';
+      resumen.innerHTML='<ul>'+filas+'</ul>'+envioHtml+'<div class="total-row"><span>Total</span><span class="monto">'+dinero(t.total+envio)+'</span></div>';
     }
     document.getElementById("borrar-"+carrito).classList.toggle("visible",t.piezas>0);
     llenarDiasHoras(carrito);
@@ -635,7 +646,7 @@ function render(){
   if(tb.piezas===0 && ta.piezas===0){
     conteo.textContent="Tus pedidos están vacíos"; barraTotal.textContent="Elige tus platillos arriba";
   } else {
-    conteo.textContent="Barbacoa: "+tb.piezas+" · "+dinero(tb.total)+"  |  Antojitos: "+ta.piezas+" · "+dinero(ta.total);
+    conteo.textContent="Barbacoa: "+tb.piezas+" · "+dinero(tb.total+envioDe("barbacoa"))+"  |  Antojitos: "+ta.piezas+" · "+dinero(ta.total+envioDe("antojitos"));
     barraTotal.textContent="Dos carritos separados";
   }
 }
@@ -751,11 +762,19 @@ function activarAdelantadoProximaApertura(carrito){
   }
 }
 function esEntrega(carrito){ return document.getElementById("modo-adelantado-"+carrito).value==="entrega"; }
+function envioDe(carrito){
+  if(!esEntrega(carrito)) return 0;
+  var sel=document.getElementById("envio-"+carrito);
+  var v=sel?parseInt(sel.value,10):20;
+  return (v===50)?50:20;
+}
 function actualizarDomicilio(carrito){
   document.getElementById("domicilio-campo-"+carrito).style.display=esEntrega(carrito)?"":"none";
+  document.getElementById("envio-campo-"+carrito).style.display=esEntrega(carrito)?"":"none";
 }
 CARRITOS.forEach(function(carrito){
-  document.getElementById("modo-adelantado-"+carrito).addEventListener("change",function(){actualizarDomicilio(carrito);});
+  document.getElementById("modo-adelantado-"+carrito).addEventListener("change",function(){actualizarDomicilio(carrito);render();});
+  document.getElementById("envio-"+carrito).addEventListener("change",function(){render();});
   actualizarDomicilio(carrito);
   document.getElementById("tipo-pedido-"+carrito).addEventListener("change",function(){
     llenarDiasHoras(carrito);
@@ -807,7 +826,9 @@ CARRITOS.forEach(function(carrito){
       var precioTxt=dinero(item.precio)+(item.unidad?" "+item.unidad:"");
       lineas.push("• "+c+" x "+item.nombre+" ("+precioTxt+") = "+dinero(c*item.precio));
     });
-    lineas.push(""); lineas.push("Total: "+dinero(t.total)); lineas.push("");
+    var envioWA=envioDe(carrito);
+    if(envioWA>0){ lineas.push(""); lineas.push("Subtotal: "+dinero(t.total)); lineas.push("Envío a domicilio: "+dinero(envioWA)); }
+    lineas.push(""); lineas.push("Total: "+dinero(t.total+envioWA)); lineas.push("");
     if(nombre) lineas.push("Nombre: "+nombre);
     if(nota) lineas.push("Nota: "+nota);
     lineas.push(""); lineas.push("¡Gracias!");
