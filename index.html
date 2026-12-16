@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-142623";
+  var V="20261216-203146";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -589,6 +589,7 @@ function render(){
     barraTotal.textContent = "Total: " + dinero(t.total);
   }
 
+  llenarDiasHoras();
   var hayBarbacoa = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
   var hayAntojitos = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
   var hayBebidas = MENU.some(function(i){ return i.grupo === "bebidas" && cantidades[i.id] > 0; });
@@ -615,8 +616,10 @@ function render(){
     btnEnviar.classList.add("bloqueado");
     btnEnviar.setAttribute("aria-disabled", "true");
   } else {
-    notaHorario.textContent = adelantado
-      ? "Pedido por adelantado: revisa tu día y hora arriba y envíalo por WhatsApp."
+    notaHorario.textContent = adelantado && hayBarbacoa && hayAntojitos
+      ? "Ojo: la barbacoa (domingos 8:00 a.m.–4:00 p.m.) y los antojitos (viernes a domingo 5:00–11:00 p.m.) tienen horarios distintos: haz un pedido adelantado para cada horario."
+      : adelantado
+      ? "Pedido por adelantado: solo te mostramos las fechas en las que vendemos lo que pediste. Revisa tu día y hora arriba y envíalo por WhatsApp."
       : "Horarios: barbacoa domingos de 8:00 a.m. a 4:00 p.m. · antojitos viernes, sábado y domingo de 5:00 a 11:00 p.m. Fuera de horario puedes pedir por adelantado.";
     notaHorario.classList.remove("bloqueada");
     btnEnviar.classList.remove("bloqueado");
@@ -655,26 +658,53 @@ function fmtHora(min){
 function llenarDiasHoras(){
   var diaSel = document.getElementById("dia-adelantado");
   var horaSel = document.getElementById("hora-adelantado");
-  if (!diaSel || diaSel.options.length) return;
+  if (!diaSel || !horaSel) return;
+  var hayB = MENU.some(function(i){ return i.grupo === "barbacoa" && cantidades[i.id] > 0; });
+  var hayA = MENU.some(function(i){ return i.grupo === "antojitos" && cantidades[i.id] > 0; });
+  /* Solo fechas en las que se vende lo pedido:
+     barbacoa domingos · antojitos viernes a domingo · bebidas en ambos horarios */
+  function diaValido(diaSemana){
+    if (hayB) return diaSemana === 0;
+    if (hayA) return diaSemana === 5 || diaSemana === 6 || diaSemana === 0;
+    return diaSemana === 5 || diaSemana === 6 || diaSemana === 0;
+  }
+  function horasPara(diaSemana){
+    var slots = [];
+    var manana = diaSemana === 0 && !hayA;              /* barbacoa/bebidas domingo 8:00-15:30 */
+    var tarde = (diaSemana === 5 || diaSemana === 6 || diaSemana === 0) && !hayB; /* antojitos/bebidas 17:00-22:30 */
+    if (hayB && hayA){ manana = true; tarde = true; }  /* mezcla: domingo, validarAdelantado avisa separar */
+    if (manana) for (var m = 480; m <= 930; m += 30) slots.push(m);
+    if (tarde) for (var m2 = 1020; m2 <= 1350; m2 += 30) slots.push(m2);
+    return slots;
+  }
   var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var hoy = new Date();
-  for (var i = 0; i < 14; i++){
+  var ahoraMin = hoy.getHours() * 60 + hoy.getMinutes();
+  var diaPrevio = diaSel.value, horaPrevia = horaSel.value;
+  diaSel.innerHTML = "";
+  for (var i = 0; i < 21; i++){
     var d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
+    if (!diaValido(d.getDay())) continue;
+    var slotsDia = horasPara(d.getDay()).filter(function(min){ return i > 0 || min > ahoraMin; });
+    if (!slotsDia.length) continue;
     var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
     var etiqueta = (i === 0 ? "Hoy, " : i === 1 ? "Mañana, " : "") + dias[d.getDay()] + " " + d.getDate() + " de " + meses[d.getMonth()];
     var op = document.createElement("option");
     op.value = iso; op.textContent = etiqueta; op.setAttribute("data-etiqueta", etiqueta);
     diaSel.appendChild(op);
   }
-  var slots = [];
-  for (var m = 480; m <= 930; m += 30) slots.push(m);       /* barbacoa 8:00-15:30 */
-  for (var m2 = 1020; m2 <= 1350; m2 += 30) slots.push(m2); /* antojitos 17:00-22:30 */
-  slots.forEach(function(min){
+  if (diaPrevio && diaSel.querySelector('option[value="' + diaPrevio + '"]')) diaSel.value = diaPrevio;
+  var partes = diaSel.value.split("-");
+  var fechaSel = new Date(parseInt(partes[0],10), parseInt(partes[1],10)-1, parseInt(partes[2],10));
+  var esHoy = fechaSel.getFullYear() === hoy.getFullYear() && fechaSel.getMonth() === hoy.getMonth() && fechaSel.getDate() === hoy.getDate();
+  horaSel.innerHTML = "";
+  horasPara(fechaSel.getDay()).filter(function(min){ return !esHoy || min > ahoraMin; }).forEach(function(min){
     var op = document.createElement("option");
     op.value = String(min); op.textContent = fmtHora(min);
     horaSel.appendChild(op);
   });
+  if (horaPrevia && horaSel.querySelector('option[value="' + horaPrevia + '"]')) horaSel.value = horaPrevia;
 }
 function ventanaEn(diaSemana, minutos){
   return {
@@ -744,6 +774,7 @@ document.getElementById("tipo-pedido").addEventListener("change", function(){
   render();
 });
 llenarDiasHoras();
+document.getElementById("dia-adelantado").addEventListener("change", llenarDiasHoras);
 
 document.getElementById("form-pedido").addEventListener("submit", function(ev){
   ev.preventDefault();
