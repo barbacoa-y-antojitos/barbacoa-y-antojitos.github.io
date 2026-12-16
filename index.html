@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-203146";
+  var V="20261216-143700";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -500,6 +500,30 @@ var MENU = [
 
 var cantidades = {};
 MENU.forEach(function(item){ cantidades[item.id] = 0; });
+/* Conservar pedido y secciones abiertas tras recarga anti-cache */
+var LAM_ESTADO_KEY = "lam-estado-v1";
+var lamSeccionesGuardadas = null;
+try {
+  var lamGuardado = JSON.parse(sessionStorage.getItem(LAM_ESTADO_KEY) || "null");
+  if (lamGuardado){
+    if (lamGuardado.cantidades){
+      MENU.forEach(function(item){
+        var c = parseInt(lamGuardado.cantidades[item.id], 10);
+        if (!isNaN(c)) cantidades[item.id] = Math.max(0, Math.min(99, c));
+      });
+    }
+    if (Array.isArray(lamGuardado.secciones)) lamSeccionesGuardadas = lamGuardado.secciones;
+  }
+} catch(e){}
+function guardarEstado(){
+  try {
+    var secciones = [];
+    document.querySelectorAll(".menu-desplegable.abierto").forEach(function(sec){ secciones.push(sec.id); });
+    sessionStorage.setItem(LAM_ESTADO_KEY, JSON.stringify({ cantidades: cantidades, secciones: secciones }));
+  } catch(e){}
+}
+window.addEventListener("pagehide", guardarEstado);
+document.addEventListener("visibilitychange", function(){ if (document.hidden) guardarEstado(); });
 
 function dinero(n){ return "$" + n.toLocaleString("es-MX"); }
 
@@ -549,6 +573,7 @@ function totales(){
 }
 
 function render(){
+  guardarEstado();
   var barbacoaAbierta = estadoMenu("menu").abierto;
   var antojitosAbiertos = estadoMenu("antojitos").abierto;
   MENU.forEach(function(item){
@@ -915,10 +940,10 @@ function actualizarBotonesMenu(){
   });
 }
 function abrirMenu(id, desplazar){
-  document.querySelectorAll(".menu-desplegable").forEach(function(sec){
-    sec.classList.toggle("abierto", sec.id === id);
-  });
+  var sec = document.getElementById(id);
+  if (sec) sec.classList.add("abierto");
   actualizarBotonesMenu();
+  guardarEstado();
   if (desplazar){
     requestAnimationFrame(function(){
       document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
@@ -930,18 +955,31 @@ function cerrarMenus(){
     sec.classList.remove("abierto");
   });
   actualizarBotonesMenu();
+  guardarEstado();
+}
+function cerrarMenu(id){
+  var sec = document.getElementById(id);
+  if (sec) sec.classList.remove("abierto");
+  actualizarBotonesMenu();
+  guardarEstado();
 }
 document.querySelectorAll("[data-menu]").forEach(function(btn){
   btn.addEventListener("click", function(ev){
     ev.preventDefault();
     var id = btn.getAttribute("data-menu");
     if (document.getElementById(id).classList.contains("abierto")){
-      cerrarMenus();
+      cerrarMenu(id);
     } else {
       abrirMenu(id, true);
     }
   });
 });
+if (lamSeccionesGuardadas){
+  lamSeccionesGuardadas.forEach(function(id){
+    var sec = document.getElementById(id);
+    if (sec) sec.classList.add("abierto");
+  });
+}
 if (location.hash === "#menu" || location.hash === "#antojitos"){
   abrirMenu(location.hash.slice(1), false);
 }
