@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261217-021500";
+  var V="20261217-022500";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -975,14 +975,11 @@ aplicarHorarios();
   var el=document.getElementById("lam-visitas-num");
   var base="https://abacus.jasoncameron.dev/";
   var key="lam-barbacoa-y-antojitos/visitas";
-  var ya=false;
-  try{ ya=sessionStorage.getItem("lam-visita-contada")==="1"; }catch(e){}
-  fetch(base+(ya?"get/":"hit/")+key,{cache:"no-store"})
+  fetch(base+"hit/"+key,{cache:"no-store"})
     .then(function(r){return r.json();})
     .then(function(d){
       if(d && typeof d.value==="number" && d.value>=0){
         el.textContent=d.value.toLocaleString("es-MX");
-        try{sessionStorage.setItem("lam-visita-contada","1");}catch(e){}
       } else { el.textContent="—"; }
     })
     .catch(function(){ el.textContent="—"; });
