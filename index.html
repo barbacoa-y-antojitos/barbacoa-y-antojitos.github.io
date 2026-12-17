@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261216-210637";
+  var V="20261217-021500";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -966,6 +966,27 @@ function aplicarHorarios(){
 }
 setInterval(aplicarHorarios, 30000);
 aplicarHorarios();
+</script>
+
+<!-- Contador de visitas totales -->
+<div id="lam-visitas" title="Visitas totales" style="position:fixed;top:10px;right:10px;z-index:60;background:rgba(22,11,3,.82);color:#fff;font:800 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);pointer-events:none">👁 <span id="lam-visitas-num">…</span></div>
+<script>
+(function(){
+  var el=document.getElementById("lam-visitas-num");
+  var base="https://abacus.jasoncameron.dev/";
+  var key="lam-barbacoa-y-antojitos/visitas";
+  var ya=false;
+  try{ ya=sessionStorage.getItem("lam-visita-contada")==="1"; }catch(e){}
+  fetch(base+(ya?"get/":"hit/")+key,{cache:"no-store"})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d && typeof d.value==="number" && d.value>=0){
+        el.textContent=d.value.toLocaleString("es-MX");
+        try{sessionStorage.setItem("lam-visita-contada","1");}catch(e){}
+      } else { el.textContent="—"; }
+    })
+    .catch(function(){ el.textContent="—"; });
+})();
 </script>
 </body>
 </html>
