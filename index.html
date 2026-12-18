@@ -9,7 +9,7 @@
 /* Anti-cache L.A.M.: al entrar/recargar/volver, revisa version.txt sin cache;
    si hay version nueva, recarga con ?v= para no ver pagina vieja. */
 (function(){
-  var V="20261217-022500";
+  var V="20261217-194700";
   window.__LAM_VERSION=V;
   try{
     if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}
@@ -969,7 +969,7 @@ aplicarHorarios();
 </script>
 
 <!-- Contador de visitas totales -->
-<div id="lam-visitas" title="Visitas totales" style="position:fixed;top:10px;right:10px;z-index:60;background:rgba(22,11,3,.82);color:#fff;font:800 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);pointer-events:none">👁 <span id="lam-visitas-num">…</span></div>
+<div id="lam-visitas" title="Visitas totales" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:99999;background:#000;color:#fff;font:800 16px/1 system-ui,sans-serif;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.5);border-radius:999px;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);pointer-events:none">👁 <span id="lam-visitas-num">…</span></div>
 <script>
 (function(){
   var el=document.getElementById("lam-visitas-num");
